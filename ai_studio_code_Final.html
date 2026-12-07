@@ -1,0 +1,2599 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="theme1">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L.I. Project Monitoring Dashboard</title>
+
+  <!-- Modern Geometric Command-Center Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- DataTables CSS -->
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css" />
+
+  <!-- Libraries: jQuery, DataTables, SheetJS, Chart.js, ChartDataLabels -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+
+  <style>
+    /* =========================================================================
+       1. MULTI-THEME DESIGN TOKENS (Theme 1, Theme 2, Theme 3)
+       ========================================================================= */
+    :root,
+    html[data-theme="theme1"] {
+      --bg-body: radial-gradient(circle at 20% 10%, #10356b 0%, #081e3e 55%, #05152d 100%);
+      --bg-sidebar: linear-gradient(180deg, #061833 0%, #092247 100%);
+      --bg-header: rgba(11, 38, 78, 0.92);
+      --bg-card: linear-gradient(145deg, #133b72 0%, #113465 60%, #0e2d5a 100%);
+      --bg-panel: #113465;
+      --bg-table-row: #113465;
+      --bg-table-alt: #0d2b54;
+      --bg-table-head: #071b38;
+      --bg-table-filter: #0b264e;
+      --bg-table-hover: rgba(30, 155, 255, 0.2);
+      --bg-input: #082042;
+      --bg-icon-box: rgba(8, 32, 66, 0.75);
+      --bg-badge: rgba(8, 32, 66, 0.9);
+      --bg-badge-accent: rgba(30, 155, 255, 0.18);
+      --bg-nav-hover: rgba(30, 155, 255, 0.16);
+
+      --border-glow: rgba(56, 189, 248, 0.28);
+      --border-strong: rgba(56, 189, 248, 0.55);
+      --border-subtle: rgba(147, 197, 253, 0.14);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #93c5fd;
+      --text-muted: #7aa2d4;
+      --text-table-head: #e0f2fe;
+      --text-badge-accent: #e0f2fe;
+
+      --accent-1: #1e9bff;
+      --accent-2: #2ee59d;
+      --accent-3: #f9735b;
+      --accent-4: #facc15;
+      --accent-5: #818cf8;
+      --accent-6: #22d3ee;
+
+      --ring-track: rgba(147, 197, 253, 0.16);
+      --btn-primary-bg: linear-gradient(135deg, #1e9bff 0%, #0284c7 100%);
+      --btn-primary-text: #ffffff;
+      --btn-success-bg: linear-gradient(135deg, #10b981 0%, #0d9488 100%);
+      --shadow-card: 0 10px 28px -6px rgba(3, 12, 28, 0.55), inset 0 1px 0 rgba(147, 197, 253, 0.1);
+      --sidebar-width: 265px;
+      --radius: 14px;
+    }
+
+    /* THEME 2: Reference Image 1 — Dark Charcoal Slate + Mint Teal & Warm Gold */
+    html[data-theme="theme2"] {
+      --bg-body: #13151a;
+      --bg-sidebar: #0e1014;
+      --bg-header: rgba(24, 27, 34, 0.95);
+      --bg-card: #1d2129;
+      --bg-panel: #1d2129;
+      --bg-table-row: #1d2129;
+      --bg-table-alt: #181b22;
+      --bg-table-head: #12151b;
+      --bg-table-filter: #161920;
+      --bg-table-hover: rgba(45, 212, 191, 0.15);
+      --bg-input: #14171d;
+      --bg-icon-box: rgba(45, 212, 191, 0.12);
+      --bg-badge: #14171d;
+      --bg-badge-accent: rgba(45, 212, 191, 0.15);
+      --bg-nav-hover: rgba(45, 212, 191, 0.14);
+
+      --border-glow: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(45, 212, 191, 0.45);
+      --border-subtle: rgba(255, 255, 255, 0.07);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #9ca3af;
+      --text-muted: #788292;
+      --text-table-head: #5eead4;
+      --text-badge-accent: #5eead4;
+
+      --accent-1: #2dd4bf;
+      --accent-2: #eab308;
+      --accent-3: #38bdf8;
+      --accent-4: #f9735b;
+      --accent-5: #6ee7b7;
+      --accent-6: #14b8a6;
+
+      --ring-track: rgba(255, 255, 255, 0.09);
+      --btn-primary-bg: linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%);
+      --btn-primary-text: #091514;
+      --btn-success-bg: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.42);
+    }
+
+    /* THEME 3: Reference Image 2 — Crisp Pure White + Fresh Emerald Mint */
+    html[data-theme="theme3"] {
+      --bg-body: #f4f7f6;
+      --bg-sidebar: #ffffff;
+      --bg-header: rgba(255, 255, 255, 0.96);
+      --bg-card: #ffffff;
+      --bg-panel: #ffffff;
+      --bg-table-row: #ffffff;
+      --bg-table-alt: #f8fbfa;
+      --bg-table-head: #e8f5ef;
+      --bg-table-filter: #f3f7f5;
+      --bg-table-hover: #ecfdf5;
+      --bg-input: #f8faf9;
+      --bg-icon-box: #ecfdf5;
+      --bg-badge: #f1f5f9;
+      --bg-badge-accent: #d1fae5;
+      --bg-nav-hover: #ecfdf5;
+
+      --border-glow: #e2e8f0;
+      --border-strong: #10b981;
+      --border-subtle: #edf2f0;
+
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --text-muted: #94a3b8;
+      --text-table-head: #065f46;
+      --text-badge-accent: #065f46;
+
+      --accent-1: #10b981;
+      --accent-2: #2ee59d;
+      --accent-3: #0f766e;
+      --accent-4: #f59e0b;
+      --accent-5: #0284c7;
+      --accent-6: #14b8a6;
+
+      --ring-track: #e2e8f0;
+      --btn-primary-bg: linear-gradient(135deg, #2ee59d 0%, #10b981 100%);
+      --btn-primary-text: #ffffff;
+      --btn-success-bg: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+      --shadow-card: 0 8px 24px -4px rgba(15, 23, 42, 0.06), 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-body);
+      color: var(--text-primary);
+      line-height: 1.45;
+      display: flex;
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    h1, h2, h3, .kpi-value {
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+    }
+
+    /* =========================================================================
+       2. SIDEBAR NAVIGATION & THEME SUBMENU
+       ========================================================================= */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-sidebar);
+      color: var(--text-primary);
+      border-right: 1px solid var(--border-glow);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 1000;
+      transition: transform 0.25s ease, background 0.25s ease;
+      box-shadow: 4px 0 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .sidebar-brand {
+      padding: 20px 18px;
+      border-bottom: 1px solid var(--border-glow);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--bg-badge-accent);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-1);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h2 { font-size: 1rem; font-weight: 700; letter-spacing: 0.6px; color: var(--text-primary); }
+    .brand-text span { font-size: 0.72rem; color: var(--text-secondary); }
+
+    .sidebar-nav { padding: 14px 12px; flex: 1; overflow-y: auto; }
+
+    .nav-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      padding: 12px 10px 6px;
+      font-weight: 700;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-radius: 9px;
+      font-size: 0.87rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background: var(--bg-nav-hover);
+      border-color: var(--border-glow);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Theme Submenu below Workbook Info */
+    .theme-menu-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: var(--bg-nav-hover);
+      border: 1px solid var(--border-glow);
+      border-radius: 9px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 6px;
+    }
+
+    .theme-submenu {
+      list-style: none;
+      padding-left: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .theme-submenu.collapsed { display: none; }
+
+    .theme-option-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .theme-option-btn:hover {
+      background: var(--bg-nav-hover);
+      color: var(--text-primary);
+    }
+
+    .theme-option-btn.active {
+      background: var(--bg-badge-accent);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .theme-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.5);
+    }
+
+    #sheetSelector {
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-glow);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+    }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border-glow);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .sidebar-footer strong { color: var(--text-primary); display: block; margin-bottom: 2px; }
+
+    /* =========================================================================
+       3. MAIN WORKSPACE & HEADER
+       ========================================================================= */
+    .main-wrapper {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-header {
+      background: var(--bg-header);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-glow);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .title-group { display: flex; align-items: center; gap: 12px; }
+
+    .menu-toggle {
+      display: none;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-glow);
+      border-radius: 7px;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+
+    .title-group h1 { font-size: 1.32rem; font-weight: 700; color: var(--text-primary); letter-spacing: 0.5px; }
+    .title-group p { font-size: 0.82rem; color: var(--text-secondary); margin-top: 1px; }
+
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .global-search-box { position: relative; display: flex; align-items: center; }
+
+    .global-search-box input {
+      padding: 8px 12px 8px 34px;
+      border: 1px solid var(--border-glow);
+      border-radius: 8px;
+      font-size: 0.83rem;
+      width: 235px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .global-search-box input::placeholder { color: var(--text-muted); }
+    .global-search-box input:focus { outline: none; border-color: var(--accent-1); }
+    .global-search-box svg { position: absolute; left: 10px; color: var(--text-secondary); pointer-events: none; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary { background: var(--btn-primary-bg); color: var(--btn-primary-text); }
+    .btn-primary:hover { filter: brightness(1.06); }
+
+    .btn-accent {
+      background: var(--bg-badge-accent);
+      color: var(--text-badge-accent);
+      border-color: var(--border-strong);
+    }
+    .btn-accent:hover { filter: brightness(1.06); }
+
+    .btn-outline {
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      border-color: var(--border-glow);
+    }
+    .btn-outline:hover { border-color: var(--accent-1); color: var(--text-primary); }
+
+    .btn-success { background: var(--btn-success-bg); color: #ffffff; }
+    .btn-success:hover { filter: brightness(1.06); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .meta-strip {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .meta-strip strong { color: var(--text-primary); }
+    .meta-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.73rem;
+      background: var(--bg-badge);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-glow);
+    }
+
+    .badge-navy {
+      background: var(--bg-badge-accent);
+      color: var(--text-badge-accent);
+      border-color: var(--border-strong);
+    }
+
+    .content { padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 20px; }
+
+    /* =========================================================================
+       4. EXCEL DROPZONE
+       ========================================================================= */
+    .loader-banner {
+      background: var(--bg-panel);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .loader-banner.drag-over { opacity: 0.92; border-color: var(--accent-2); }
+    .loader-info h3 { font-size: 1rem; color: var(--text-primary); margin-bottom: 4px; }
+    .loader-info p { font-size: 0.83rem; color: var(--text-secondary); }
+    .loader-info code { color: var(--accent-1); background: var(--bg-input); padding: 1px 6px; border-radius: 4px; }
+
+    /* =========================================================================
+       5. KPI CARDS (Adapts cleanly across all 3 Themes)
+       ========================================================================= */
+    .section-heading {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      letter-spacing: 0.3px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card {
+      position: relative;
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 16px 22px 16px 18px;
+      border: 1px solid var(--border-glow);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      overflow: hidden;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .kpi-card:hover { transform: translateY(-3px); border-color: var(--border-strong); }
+
+    .kpi-tab {
+      position: absolute;
+      right: 0;
+      top: 18%;
+      bottom: 18%;
+      width: 8px;
+      background: var(--kpi-accent, var(--accent-1));
+      clip-path: polygon(0 14%, 100% 0, 100% 100%, 0 86%);
+    }
+
+    /* Theme 3 signature gradient featured card matching Reference Image 2 */
+    html[data-theme="theme3"] .kpi-card.kpi-featured {
+      background: linear-gradient(135deg, #2ee59d 0%, #10b981 100%);
+      border-color: #10b981;
+      color: #ffffff;
+    }
+    html[data-theme="theme3"] .kpi-card.kpi-featured .kpi-label,
+    html[data-theme="theme3"] .kpi-card.kpi-featured .kpi-value,
+    html[data-theme="theme3"] .kpi-card.kpi-featured .kpi-sub { color: #ffffff; }
+    html[data-theme="theme3"] .kpi-card.kpi-featured .kpi-icon {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+    }
+    html[data-theme="theme3"] .kpi-card.kpi-featured .ring-track { stroke: rgba(255, 255, 255, 0.28); }
+    html[data-theme="theme3"] .kpi-card.kpi-featured .ring-progress { stroke: #ffffff; }
+    html[data-theme="theme3"] .kpi-card.kpi-featured .ring-text { fill: #ffffff; }
+    html[data-theme="theme3"] .kpi-card.kpi-featured .kpi-tab { background: rgba(255, 255, 255, 0.45); }
+
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .kpi-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-icon-box);
+      border: 1px solid var(--border-glow);
+      color: var(--kpi-accent, var(--accent-1));
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-ring { width: 48px; height: 48px; flex-shrink: 0; }
+    .kpi-ring .ring-track { fill: none; stroke: var(--ring-track); stroke-width: 3.6; }
+    .kpi-ring .ring-progress {
+      fill: none;
+      stroke: var(--kpi-accent, var(--accent-1));
+      stroke-width: 3.6;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.45s ease;
+    }
+    .kpi-ring .ring-text {
+      font-family: "Outfit", sans-serif;
+      font-size: 9.5px;
+      font-weight: 700;
+      fill: var(--text-primary);
+    }
+
+    .kpi-body { display: flex; flex-direction: column; gap: 3px; }
+    .kpi-label { font-size: 0.76rem; font-weight: 600; color: var(--text-secondary); }
+    .kpi-value {
+      font-size: 1.58rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.2px;
+    }
+    .kpi-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-c1 { --kpi-accent: var(--accent-1); }
+    .kpi-c2 { --kpi-accent: var(--accent-2); }
+    .kpi-c3 { --kpi-accent: var(--accent-3); }
+    .kpi-c4 { --kpi-accent: var(--accent-4); }
+    .kpi-c5 { --kpi-accent: var(--accent-5); }
+    .kpi-c6 { --kpi-accent: var(--accent-6); }
+
+    /* =========================================================================
+       6. DEPENDENT FILTER PANEL
+       ========================================================================= */
+    .panel {
+      background: var(--bg-panel);
+      border-radius: var(--radius);
+      border: 1px solid var(--border-glow);
+      box-shadow: var(--shadow-card);
+      padding: 18px 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .panel-title {
+      font-family: "Outfit", sans-serif;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+    }
+
+    .filter-group label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .filter-count {
+      font-weight: 700;
+      font-size: 0.69rem;
+      color: var(--text-badge-accent);
+      background: var(--bg-badge-accent);
+      border: 1px solid var(--border-strong);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .filter-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-glow);
+      border-radius: 8px;
+      font-size: 0.83rem;
+      background: var(--bg-input);
+      color: var(--text-primary);
+    }
+
+    .filter-group select:focus { outline: none; border-color: var(--accent-1); }
+
+    .active-chips {
+      margin-top: 12px;
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-badge-accent);
+      color: var(--text-badge-accent);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .chip button {
+      border: none;
+      background: transparent;
+      color: var(--text-badge-accent);
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    /* =========================================================================
+       7. CHARTS GRID (7 Interactive Charts)
+       ========================================================================= */
+    .charts-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+
+    .chart-card {
+      background: var(--bg-panel);
+      border-radius: var(--radius);
+      border: 1px solid var(--border-glow);
+      box-shadow: var(--shadow-card);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .col-6 { grid-column: span 6; }
+    .col-4 { grid-column: span 4; }
+    .col-8 { grid-column: span 8; }
+    .col-12 { grid-column: span 12; }
+
+    .chart-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .chart-header h3 { font-size: 0.98rem; font-weight: 600; color: var(--text-primary); }
+    .chart-header p { font-size: 0.75rem; color: var(--text-secondary); margin-top: 2px; }
+
+    .chart-wrap { position: relative; height: 320px; width: 100%; }
+    .chart-wrap.tall { height: 420px; }
+
+    /* =========================================================================
+       8. PROJECT REGISTER / DATATABLE
+       ========================================================================= */
+    .table-container { width: 100%; overflow-x: auto; }
+
+    .dataTables_wrapper { color: var(--text-secondary); }
+
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter,
+    .dataTables_wrapper .dataTables_info,
+    .dataTables_wrapper .dataTables_paginate {
+      margin: 8px 0 12px;
+      font-size: 0.82rem;
+      color: var(--text-secondary) !important;
+    }
+
+    .dataTables_wrapper .dataTables_length select,
+    .dataTables_wrapper .dataTables_filter input {
+      padding: 5px 8px;
+      border: 1px solid var(--border-glow);
+      border-radius: 6px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      margin: 0 4px;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+      color: var(--text-secondary) !important;
+      border: 1px solid transparent !important;
+      border-radius: 6px !important;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+    .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+      background: var(--bg-badge-accent) !important;
+      border-color: var(--border-strong) !important;
+      color: var(--text-badge-accent) !important;
+    }
+
+    table.dataTable { width: 100% !important; border-collapse: collapse; font-size: 0.8rem; color: var(--text-primary); }
+
+    table.dataTable thead th {
+      background: var(--bg-table-head);
+      color: var(--text-table-head);
+      font-weight: 600;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--border-strong);
+      padding: 9px 10px;
+    }
+
+    table.dataTable thead tr.col-filter-row th {
+      background: var(--bg-table-filter);
+      padding: 6px;
+      border-bottom: 1px solid var(--border-glow);
+    }
+
+    table.dataTable thead tr.col-filter-row input {
+      width: 100%;
+      min-width: 85px;
+      padding: 4px 6px;
+      font-size: 0.75rem;
+      border: 1px solid var(--border-glow);
+      border-radius: 4px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+    }
+
+    table.dataTable thead tr.col-filter-row input::placeholder { color: var(--text-muted); }
+
+    table.dataTable tbody tr { background-color: var(--bg-table-row) !important; }
+    table.dataTable tbody tr:nth-child(even) { background-color: var(--bg-table-alt) !important; }
+    table.dataTable tbody td {
+      padding: 7px 10px;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+    table.dataTable tbody tr:hover { background-color: var(--bg-table-hover) !important; }
+
+    /* =========================================================================
+       9. RESPONSIVE & PRINT STYLES
+       ========================================================================= */
+    @media (max-width: 1100px) {
+      .col-6, .col-4, .col-8 { grid-column: span 12; }
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-wrapper { margin-left: 0; }
+      .menu-toggle { display: inline-flex; }
+      .global-search-box input { width: 170px; }
+    }
+
+    @media print {
+      .sidebar, .header-actions, .loader-banner, .menu-toggle, #filters-section .btn { display: none !important; }
+      .main-wrapper { margin-left: 0; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .top-header, .panel, .chart-card, .kpi-card {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .title-group h1, .panel-title, .chart-header h3, .kpi-value { color: #0f172a !important; }
+      .title-group p, .chart-header p, .kpi-label, .kpi-sub { color: #475569 !important; }
+      table.dataTable, table.dataTable tbody td { color: #0f172a !important; background: #ffffff !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================ SIDEBAR ============================ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-badge">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M12 2v6m0 0l-3-3m3 3l3-3M5 12h14M6 16h12M8 20h8"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h2>L.I. MONITOR</h2>
+        <span>Admin Command Portal</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-label">Dashboard Sections</div>
+      <a href="#kpi-section" class="nav-link active">Overview &amp; KPIs</a>
+      <a href="#filters-section" class="nav-link">Dependent Filters</a>
+      <a href="#charts-section" class="nav-link">Analytical Charts</a>
+      <a href="#register-section" class="nav-link">Project Register</a>
+
+      <div class="nav-label">Workbook Info</div>
+      <div style="padding: 8px 10px; font-size: 0.78rem; color: var(--text-secondary);">
+        <div style="margin-bottom:8px;">
+          <label for="sheetSelector" style="display:block;font-size:0.7rem;color:var(--text-muted);margin-bottom:4px;">Active Worksheet</label>
+          <select id="sheetSelector"></select>
+        </div>
+        <div id="sidebarSchemaSummary" style="font-size:0.73rem;line-height:1.45;">
+          Waiting for Excel workbook...
+        </div>
+      </div>
+
+      <!-- THEME MENU BELOW WORKBOOK INFO -->
+      <div class="nav-label">Themes</div>
+      <button type="button" class="theme-menu-toggle" id="themeMenuToggle" aria-expanded="true">
+        <span style="display:flex;align-items:center;gap:8px;">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 000 18 2 2 0 002-2v-1a2 2 0 012-2h1a2 2 0 002-2 9 9 0 00-7-9z"/>
+          </svg>
+          Dashboard Theme
+        </span>
+        <span id="themeMenuChevron">▾</span>
+      </button>
+      <ul class="theme-submenu" id="themeSubmenu">
+        <li>
+          <button type="button" class="theme-option-btn active" data-theme="theme1">
+            <span>Theme 1 <small style="opacity:0.75;">(Default Navy)</small></span>
+            <span class="theme-swatch" style="background:linear-gradient(135deg,#0f294a,#1e9bff);"></span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="theme-option-btn" data-theme="theme2">
+            <span>Theme 2 <small style="opacity:0.75;">(Dark Mint)</small></span>
+            <span class="theme-swatch" style="background:linear-gradient(135deg,#1d2129,#2dd4bf);"></span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="theme-option-btn" data-theme="theme3">
+            <span>Theme 3 <small style="opacity:0.75;">(Light Mint)</small></span>
+            <span class="theme-swatch" style="background:linear-gradient(135deg,#ffffff,#10b981);border-color:#10b981;"></span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+      <strong id="sidebarSource">No file loaded</strong>
+      <span id="sidebarRows">0 records loaded</span>
+    </div>
+  </aside>
+
+  <!-- ============================ MAIN WORKSPACE ============================ -->
+  <div class="main-wrapper">
+    <header class="top-header">
+      <div class="header-row">
+        <div class="title-group">
+          <button class="menu-toggle" id="menuToggleBtn" title="Toggle Navigation">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+          <div>
+            <h1>L.I. PROJECT MONITORING DASHBOARD</h1>
+            <p>Comprehensive Monitoring of Lift Irrigation Projects</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="global-search-box">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+            </svg>
+            <input type="text" id="globalSearchInput" placeholder="Global search (project, district, div, block)..." />
+          </div>
+
+          <input type="file" id="excelFileInput" accept=".xlsx,.xls,.xlsm,.csv" style="display:none;" />
+          <button class="btn btn-accent" id="uploadExcelBtn" title="Load or update Excel file">Load Excel File</button>
+          <button class="btn btn-outline" id="refreshDataBtn" title="Reload workbook data">Refresh Data</button>
+          <button class="btn btn-outline" id="resetDashboardBtn" title="Clear all filters and chart selections">Reset Dashboard</button>
+          <button class="btn btn-success" id="exportExcelBtn" disabled title="Export filtered rows to Excel">Download Filtered Excel</button>
+          <button class="btn btn-primary" id="printDashboardBtn" title="Print dashboard">Print</button>
+        </div>
+      </div>
+
+      <div class="meta-strip">
+        <div class="meta-badges">
+          <span class="badge badge-navy" id="dataSourceBadge">Source: Not loaded</span>
+          <span class="badge" id="totalRecordsBadge">Total Records: 0</span>
+          <span class="badge" id="filteredRecordsBadge">Matching Filter: 0</span>
+          <span class="badge" id="activeThemeBadge">Theme 1</span>
+          <span class="badge" id="divisionMappingBadge" style="display:none;">Division = Technically Sanctioned by</span>
+        </div>
+        <div>
+          Last Data Refresh: <strong id="lastRefreshLabel">—</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Excel Loader / Dropzone -->
+      <section class="loader-banner" id="dropZone">
+        <div class="loader-info">
+          <h3>Import Excel Data Source (<code>List of 2011 CLIPs.xlsx</code>)</h3>
+          <p id="loaderStatusText">
+            Select or drag &amp; drop <strong>List of 2011 CLIPs.xlsx</strong> here to parse all worksheets locally in your browser via SheetJS.
+            When hosted on GitHub Pages alongside the <code>.xlsx</code> file, it loads automatically.
+          </p>
+        </div>
+        <button class="btn btn-primary" id="dropZoneBtn">Choose .xlsx Workbook</button>
+      </section>
+
+      <!-- 13 KPI Cards -->
+      <section id="kpi-section">
+        <div class="section-heading">
+          <span>Key Performance Indicators (Dynamic Summary)</span>
+        </div>
+        <div class="kpi-grid">
+          <!-- 1. Total L.I. Projects (Featured highlight in Theme 3) -->
+          <div class="kpi-card kpi-c1 kpi-featured">
+            <span class="kpi-tab"></span>
+            <div class="kpi-top">
+              <div class="kpi-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+              </div>
+              <svg class="kpi-ring" viewBox="0 0 44 44">
+                <circle class="ring-track" cx="22" cy="22" r="18" />
+                <circle class="ring-progress" id="ringTotalProjects" cx="22" cy="22" r="18" transform="rotate(-90 22 22)" />
+                <text class="ring-text" id="ringTxtTotalProjects" x="22" y="25" text-anchor="middle">0%</text>
+              </svg>
+            </div>
+            <div class="kpi-body">
+              <div class="kpi-label">Total L.I. Projects</div>
+              <div class="kpi-value" id="kpiTotalProjects">0</div>
+              <div class="kpi-sub" id="kpiTotalProjectsSub">Awaiting data</div>
+            </div>
+          </div>
+
+          <!-- 2. Total Districts -->
+          <div class="kpi-card kpi-c2">
+            <span class="kpi-tab"></span>
+            <div class="kpi-top">
+              <div class="kpi-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>
+              </div>
+              <svg class="kpi-ring" viewBox="0 0 44 44">
+                <circle class="ring-track" cx="22" cy="22" r="18" />
+                <circle class="ring-progress" id="ringTotalDistricts" cx="22" cy="22" r="18" transform="rotate(-90 22 22)" />
+                <text class="ring-text" id="ringTxtTotalDistricts" x="22" y="25" text-anchor="middle">0%</text>
+              </svg>
+            </div>
+            <div class="kpi-body">
+              <div class="kpi-label">Total Districts</div>
+              <div class="kpi-value" id="kpiTotalDistricts">0</div>
+              <div class="kpi-sub" id="kpiTotalDistrictsSub">Distinct districts covered</div>
+            </div>
+          </div>
+
+          <!-- 3. Total Divisions -->
+          <div class="kpi-card kpi-c4">
+            <span class="kpi-tab"></span>
+            <div class="kpi-top">
+              <div class="kpi-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg>
+              </div>
+              <svg class="kpi-ring" viewBox="0 0 44 44">
+                <circle class="ring-track" cx="22" cy="22" r="18" />
+                <circle class="ring-progress" id="ringTotalDivisions" cx="22" cy="22" r="18" transform="rotate(-90 22 22)" />
+                <text class="ring-text" id="ringTxtTotalDivisions" x="22" y="25" text-anchor="middle">0%</text>
+              </svg>
+            </div>
+            <div class="kpi-body">
+              <div class="kpi-label">Total Divisions</div>
+              <div class="kpi-value" id="kpiTotalDivisions">0</div>
+              <div class="kpi-sub" id="kpiTotalDivisionsSub">Distinct divisions covered</div>
+            </div>
+          </div>
+
+          <!-- 4. Total Blocks -->
+          <div class="kpi-card kpi-c3">
+            <span class="kpi-tab"></span>
+            <div class="kpi-top">
+              <div class="kpi-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+              </div>
+              <svg class="kpi-ring" viewBox="0 0 44 44">
+                <circle class="ring-track" cx="22" cy="22" r="18" />
+                <circle class="ring-progress" id="ringTotalBlocks" cx="22" cy="22" r="18" transform="rotate(-90 22 22)" />
+                <text class="ring-text" id="ringTxtTotalBlocks" x="22" y="25" text-anchor="middle">0%</text>
+              </svg>
+            </div>
+            <div class="kpi-body">
+              <div class="kpi-label">Total Blocks</div>
+              <div class="kpi-value" id="kpiTotalBlocks">0</div>
+              <div class="kpi-sub" id="kpiTotalBlocksSub">Distinct blocks covered</div>
+            </div>
+          </div>
+
+          <!-- 5. Technically Sanctioned Projects -->
+          <div class="kpi-card kpi-c6">
+            <span class="kpi-tab"></span>
+            <div class="kpi-top">
+              <div class="kpi-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <svg class="kpi-ring" viewBox="0 0 44 44">
+                <circle class="ring-track" cx="22" cy="22" r="18" />
+                <circle class="ring-progress" id="ringSanctioned" cx="22" cy="22" r="18" transform="rotate(-90 22 22)" />
+                <text class="ring-text" id="ringTxtSanctioned" x="22" y="25" text-anchor="middle">0%</text>
+              </svg>
+            </div>
+            <div class="kpi-body">
+              <div class="kpi-label">Technically Sanctioned</div>
+              <div class="kpi-value" id="kpiSanctioned">0</div>
+              <div class="kpi-sub" id="kpiSanctionedSub">0% of filtered projects</div>
+            </div>
+          </div>
+
+          <!-- 6. River Lift Projects -->
+          <div class="kpi-card kpi-c1">
+            <span class="kpi-tab"></span>
+            <div class="kpi-top">
+              <div class="kpi-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 3 2M3 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 3 2M12 3v7"/></svg>
+              </div>
+              <svg class="kpi-ring" viewBox="0 0 44 44">
+                <circle class="ring-track" cx="22" cy="22" r="18" />
+                <circle class="ring-progress" id="ringRiverLift" cx="22" cy="22" r="18" transform="rotate(-90 22 22)" />
+                <text class="ring-text" id="ringTxtRiverLift" x="22" y="25" text-anchor="middle">0%</text>
+              </svg>
+            </div>
+            <div class="kpi-body">
+              <div class="kpi-label">River Lift Projects</div>
+              <div class="kpi-value" id="kpiRiverLift">0</div>
+              <div class="kpi-sub" id="kpiRiverLiftSub">0% of filtered projects</div>
+            </div>
+          </div>
+
+          <!-- 7. Tube Well Projects -->
+          <div class="kpi-card kpi-c2">
+            <span class="kpi-tab"></span>
+            <div class="kpi-top">
+              <div class="kpi-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2v14m-4-4l4 4 4-4M6 20h12"/></svg>
+              </div>
+              <svg class="kpi-ring" viewBox="0 0 44 44">
+                <circle class="ring-track" cx="22" cy="22" r="18" />
+                <circle class="ring-progress" id="ringTubeWell" cx="22" cy="22" r="18" transform="rotate(-90 22 22)" />
+                <text class="ring-text" id="ringTxtTubeWell" x="22" y="25" text-anchor="middle">0%</text>
+              </svg>
+            </div>
+            <div class="kpi-body">
+              <div class="kpi-label">Tube Well Projects</div>
+              <div class="kpi-value" id="kpiTubeWell">0</div>
+              <div class="kpi-sub" id="kpiTubeWellSub">0% of filtered projects</div>
+            </div>
+          </div>
+
+          <!-- 8. Total Project Cost -->
+          <div class="kpi-card kpi-c5">
+            <span class="kpi-tab"></span>
+            <div class="kpi-top">
+              <div class="kpi-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 000-8"/></svg>
+              </div>
+              <svg class="kpi-ring" viewBox="0 0 44 44">
+                <circle class="ring-track" cx="22" cy="22" r="18" />
+                <circle class="ring-progress" id="ringTotalCost" cx="22" cy="22" r="18" transform="rotate(-90 22 22)" />
+                <text class="ring-text" id="ringTxtTotalCost" x="22" y="25" text-anchor="middle">0%</text>
+              </svg>
+            </div>
+            <div class="kpi-body">
+              <div class="kpi-label">Total Project Cost</div>
+              <div class="kpi-value" id="kpiTotalCost">₹0</div>
+              <div class="kpi-sub" id="kpiTotalCostSub">₹0</div>
+            </div>
+          </div>
+
+          <!-- 9. Balance Eligible Cost (80%/ 90%) -->
+          <div class="kpi-card kpi-c4">
+            <span class="kpi-tab"></span>
+            <div class="kpi-top">
+              <div class="kpi-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>
+              </div>
+              <svg class="kpi-ring" viewBox="0 0 44 44">
+                <circle class="ring-track" cx="22" cy="22" r="18" />
+                <circle class="ring-progress" id="ringEligibleCost" cx="22" cy="22" r="18" transform="rotate(-90 22 22)" />
+                <text class="ring-text" id="ringTxtEligibleCost" x="22" y="25" text-anchor="middle">0%</text>
+              </svg>
+            </div>
+            <div class="kpi-body">
+              <div class="kpi-label">Balance Eligible Cost (80%/ 90%)</div>
+              <div class="kpi-value" id="kpiEligibleCost">₹0</div>
+              <div class="kpi-sub" id="kpiEligibleCostSub">₹0</div>
+            </div>
+          </div>
+
+          <!-- 10. Agreement Value -->
+          <div class="kpi-card kpi-c6">
+            <span class="kpi-tab"></span>
+            <div class="kpi-top">
+              <div class="kpi-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg>
+              </div>
+              <svg class="kpi-ring" viewBox="0 0 44 44">
+                <circle class="ring-track" cx="22" cy="22" r="18" />
+                <circle class="ring-progress" id="ringAgreementVal" cx="22" cy="22" r="18" transform="rotate(-90 22 22)" />
+                <text class="ring-text" id="ringTxtAgreementVal" x="22" y="25" text-anchor="middle">0%</text>
+              </svg>
+            </div>
+            <div class="kpi-body">
+              <div class="kpi-label">Agreement Value</div>
+              <div class="kpi-value" id="kpiAgreementVal">₹0</div>
+              <div class="kpi-sub" id="kpiAgreementValSub">₹0</div>
+            </div>
+          </div>
+
+          <!-- 11. No of TSP Block -->
+          <div class="kpi-card kpi-c2">
+            <span class="kpi-tab"></span>
+            <div class="kpi-top">
+              <div class="kpi-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+              </div>
+              <svg class="kpi-ring" viewBox="0 0 44 44">
+                <circle class="ring-track" cx="22" cy="22" r="18" />
+                <circle class="ring-progress" id="ringTspBlock" cx="22" cy="22" r="18" transform="rotate(-90 22 22)" />
+                <text class="ring-text" id="ringTxtTspBlock" x="22" y="25" text-anchor="middle">0%</text>
+              </svg>
+            </div>
+            <div class="kpi-body">
+              <div class="kpi-label">No of TSP Block</div>
+              <div class="kpi-value" id="kpiTspBlock">0</div>
+              <div class="kpi-sub" id="kpiTspBlockSub">0 projects in TSP blocks</div>
+            </div>
+          </div>
+
+          <!-- 12. No of KBK Block -->
+          <div class="kpi-card kpi-c3">
+            <span class="kpi-tab"></span>
+            <div class="kpi-top">
+              <div class="kpi-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </div>
+              <svg class="kpi-ring" viewBox="0 0 44 44">
+                <circle class="ring-track" cx="22" cy="22" r="18" />
+                <circle class="ring-progress" id="ringKbkBlock" cx="22" cy="22" r="18" transform="rotate(-90 22 22)" />
+                <text class="ring-text" id="ringTxtKbkBlock" x="22" y="25" text-anchor="middle">0%</text>
+              </svg>
+            </div>
+            <div class="kpi-body">
+              <div class="kpi-label">No of KBK Block</div>
+              <div class="kpi-value" id="kpiKbkBlock">0</div>
+              <div class="kpi-sub" id="kpiKbkBlockSub">0 projects in KBK blocks</div>
+            </div>
+          </div>
+
+          <!-- 13. No of Below 35% I.P Block -->
+          <div class="kpi-card kpi-c5">
+            <span class="kpi-tab"></span>
+            <div class="kpi-top">
+              <div class="kpi-icon">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>
+              </div>
+              <svg class="kpi-ring" viewBox="0 0 44 44">
+                <circle class="ring-track" cx="22" cy="22" r="18" />
+                <circle class="ring-progress" id="ringBelow35Block" cx="22" cy="22" r="18" transform="rotate(-90 22 22)" />
+                <text class="ring-text" id="ringTxtBelow35Block" x="22" y="25" text-anchor="middle">0%</text>
+              </svg>
+            </div>
+            <div class="kpi-body">
+              <div class="kpi-label">No of Below 35% I.P Block</div>
+              <div class="kpi-value" id="kpiBelow35Block">0</div>
+              <div class="kpi-sub" id="kpiBelow35BlockSub">0 projects in &lt;35% I.P. blocks</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dependent Filters -->
+      <section id="filters-section" class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 4h18l-7 8v6l-4 2v-8L3 4z"/></svg>
+            Dependent Cascading Filters (District ↔ Division ↔ Block ↔ Category)
+          </div>
+          <button class="btn btn-outline" id="clearFiltersBtn">Clear All Filters</button>
+        </div>
+
+        <div class="filter-grid">
+          <div class="filter-group">
+            <label for="filterDistrict"><span>District</span><span class="filter-count" id="countDistrict">0</span></label>
+            <select id="filterDistrict"><option value="ALL">All</option></select>
+          </div>
+          <div class="filter-group">
+            <label for="filterDivision"><span>Division</span><span class="filter-count" id="countDivision">0</span></label>
+            <select id="filterDivision"><option value="ALL">All</option></select>
+          </div>
+          <div class="filter-group">
+            <label for="filterBlock"><span>Block</span><span class="filter-count" id="countBlock">0</span></label>
+            <select id="filterBlock"><option value="ALL">All</option></select>
+          </div>
+          <div class="filter-group">
+            <label for="filterSanctionedBy"><span>Technically Sanctioned By</span><span class="filter-count" id="countSanctionedBy">0</span></label>
+            <select id="filterSanctionedBy"><option value="ALL">All</option></select>
+          </div>
+          <div class="filter-group">
+            <label for="filterScheme"><span>Category / Scheme</span><span class="filter-count" id="countScheme">0</span></label>
+            <select id="filterScheme"><option value="ALL">All</option></select>
+          </div>
+          <div class="filter-group">
+            <label for="filterRiverLift"><span>River Lift</span><span class="filter-count" id="countRiverLift">0</span></label>
+            <select id="filterRiverLift"><option value="ALL">All</option></select>
+          </div>
+          <div class="filter-group">
+            <label for="filterTubeWell"><span>Tube Well</span><span class="filter-count" id="countTubeWell">0</span></label>
+            <select id="filterTubeWell"><option value="ALL">All</option></select>
+          </div>
+        </div>
+
+        <div class="active-chips" id="activeFilterChips"></div>
+      </section>
+
+      <!-- 7 Interactive Charts -->
+      <section id="charts-section" class="charts-grid">
+        <div class="chart-card col-6">
+          <div class="chart-header">
+            <div>
+              <h3>Chart 1: District-wise L.I. Project Distribution</h3>
+              <p>Sorted highest to lowest • Click a bar to filter by District</p>
+            </div>
+            <span class="badge badge-navy" id="chart1Badge">0 districts</span>
+          </div>
+          <div class="chart-wrap"><canvas id="chartDistricts"></canvas></div>
+        </div>
+
+        <div class="chart-card col-6">
+          <div class="chart-header">
+            <div>
+              <h3>Chart 2: Division-wise Project Distribution</h3>
+              <p>Horizontal bar chart with counts &amp; % contribution • Click to filter Division</p>
+            </div>
+            <span class="badge badge-navy" id="chart2Badge">0 divisions</span>
+          </div>
+          <div class="chart-wrap tall"><canvas id="chartDivisions"></canvas></div>
+        </div>
+
+        <div class="chart-card col-6">
+          <div class="chart-header">
+            <div>
+              <h3>Chart 3: Block-wise Project Distribution</h3>
+              <p>Updates dynamically with District &amp; Division • Click a bar to filter Block</p>
+            </div>
+            <span class="badge" id="chart3Badge">0 blocks</span>
+          </div>
+          <div class="chart-wrap"><canvas id="chartBlocks"></canvas></div>
+        </div>
+
+        <div class="chart-card col-6">
+          <div class="chart-header">
+            <div>
+              <h3>Chart 4: Technical Sanction Analysis</h3>
+              <p>Projects by Technically Sanctioned By • Click slice to filter</p>
+            </div>
+            <span class="badge" id="chart4Badge">0 authorities</span>
+          </div>
+          <div class="chart-wrap"><canvas id="chartSanction"></canvas></div>
+        </div>
+
+        <div class="chart-card col-4">
+          <div class="chart-header">
+            <div>
+              <h3>Chart 5: River Lift vs Tube Well Analysis</h3>
+              <p>Project count &amp; percentage split • Click slice to filter</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chartInfraSplit"></canvas></div>
+        </div>
+
+        <div class="chart-card col-8">
+          <div class="chart-header">
+            <div>
+              <h3>Chart 6: District-wise Technical Sanction Status</h3>
+              <p>Stacked distribution of sanctioning authorities / divisions across districts</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chartDistrictSanction"></canvas></div>
+        </div>
+
+        <div class="chart-card col-12">
+          <div class="chart-header">
+            <div>
+              <h3>Chart 7: Top 10 Blocks by Number of L.I. Projects</h3>
+              <p>Ranked horizontal bar chart • Click a bar to filter by Block</p>
+            </div>
+          </div>
+          <div class="chart-wrap tall"><canvas id="chartTopBlocks"></canvas></div>
+        </div>
+      </section>
+
+      <!-- Project Register / Detailed Data Table -->
+      <section id="register-section" class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 5h18M3 10h18M3 15h18M3 20h18"/></svg>
+            Project Register (Original Excel Columns)
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span class="badge badge-navy" id="tableMatchingBadge">Matching Records: 0</span>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table id="projectRegisterTable" class="display nowrap" style="width:100%">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============================ APPLICATION LOGIC ============================ -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+         THEME CONFIGURATIONS (Theme 1, Theme 2, Theme 3)
+         ----------------------------------------------------------------------- */
+      const THEMES = {
+        theme1: {
+          label: 'Theme 1 (Default Navy)',
+          textColor: '#a5c4eb',
+          dataLabelColor: '#f8fafc',
+          sliceLabelColor: '#081e3e',
+          gridColor: 'rgba(147, 197, 253, 0.14)',
+          borderColor: '#113465',
+          bar1: '#1e9bff',
+          bar2: '#2ee59d',
+          bar3: '#38bdf8',
+          topBar1: '#2ee59d',
+          topBar2: '#1e9bff',
+          topBar3: '#38bdf8',
+          pieColors: ['#1e9bff', '#2ee59d', '#facc15'],
+          palette: [
+            '#1e9bff', '#2ee59d', '#f9735b', '#facc15', '#818cf8',
+            '#22d3ee', '#38bdf8', '#34d399', '#fb7185', '#a78bfa',
+            '#60a5fa', '#4ade80', '#fb923c', '#c084fc', '#f472b6',
+            '#0ea5e9', '#10b981', '#eab308', '#6366f1', '#ec4899',
+            '#06b6d4', '#22c55e', '#f59e0b', '#8b5cf6', '#ef4444', '#94a3b8'
+          ]
+        },
+        theme2: {
+          label: 'Theme 2 (Dark Mint & Gold)',
+          textColor: '#9ca3af',
+          dataLabelColor: '#f8fafc',
+          sliceLabelColor: '#13151a',
+          gridColor: 'rgba(255, 255, 255, 0.08)',
+          borderColor: '#1d2129',
+          bar1: '#2dd4bf',
+          bar2: '#eab308',
+          bar3: '#38bdf8',
+          topBar1: '#2dd4bf',
+          topBar2: '#14b8a6',
+          topBar3: '#eab308',
+          pieColors: ['#2dd4bf', '#eab308', '#64748b'],
+          palette: [
+            '#2dd4bf', '#eab308', '#38bdf8', '#f9735b', '#6ee7b7',
+            '#5eead4', '#facc15', '#94a3b8', '#fb7185', '#14b8a6',
+            '#a3e635', '#fb923c', '#22d3ee', '#cbd5e1', '#10b981',
+            '#f59e0b', '#60a5fa', '#34d399', '#818cf8', '#f43f5e',
+            '#06b6d4', '#84cc16', '#facc15', '#2dd4bf', '#0ea5e9', '#64748b'
+          ]
+        },
+        theme3: {
+          label: 'Theme 3 (Light White & Emerald)',
+          textColor: '#64748b',
+          dataLabelColor: '#1e293b',
+          sliceLabelColor: '#ffffff',
+          gridColor: 'rgba(15, 23, 42, 0.07)',
+          borderColor: '#ffffff',
+          bar1: '#10b981',
+          bar2: '#0f766e',
+          bar3: '#2ee59d',
+          topBar1: '#10b981',
+          topBar2: '#0d9488',
+          topBar3: '#34d399',
+          pieColors: ['#10b981', '#0f766e', '#94a3b8'],
+          palette: [
+            '#10b981', '#0f766e', '#0284c7', '#f59e0b', '#14b8a6',
+            '#34d399', '#059669', '#0ea5e9', '#6366f1', '#f97316',
+            '#22c55e', '#0d9488', '#38bdf8', '#eab308', '#8b5cf6',
+            '#16a34a', '#0369a1', '#fb923c', '#6ee7b7', '#64748b',
+            '#047857', '#0891b2', '#84cc16', '#3b82f6', '#d97706', '#475569'
+          ]
+        }
+      };
+
+      /* -----------------------------------------------------------------------
+         GLOBAL STATE & CONSTANTS
+         ----------------------------------------------------------------------- */
+      const DEFAULT_XLSX_PATHS = [
+        './List of 2011 CLIPs.xlsx',
+        './List%20of%202011%20CLIPs.xlsx'
+      ];
+
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 18;
+      const SCHEME_ORDER = ['Normal', 'KBK', 'DPAP', 'Below 35% I.P', 'TSP'];
+
+      const FILTER_IDS = {
+        district: 'filterDistrict',
+        division: 'filterDivision',
+        block: 'filterBlock',
+        sanctionedBy: 'filterSanctionedBy',
+        scheme: 'filterScheme',
+        riverLift: 'filterRiverLift',
+        tubeWell: 'filterTubeWell'
+      };
+
+      const state = {
+        theme: 'theme1',
+        workbook: null,
+        fileName: '',
+        sheetNames: [],
+        activeSheet: '',
+        headers: [],
+        colMap: {},
+        divisionAliased: false,
+        records: [],
+        filteredRecords: [],
+        totalsAll: { districts: 0, divisions: 0, blocks: 0, totalCost: 0 },
+        dataTable: null,
+        charts: {},
+        lastSourceBuffer: null
+      };
+
+      /* -----------------------------------------------------------------------
+         THEME SWITCHING LOGIC
+         ----------------------------------------------------------------------- */
+      function applyTheme(themeKey) {
+        if (!THEMES[themeKey]) themeKey = 'theme1';
+        state.theme = themeKey;
+        document.documentElement.setAttribute('data-theme', themeKey);
+
+        try {
+          localStorage.setItem('li_dashboard_theme', themeKey);
+        } catch (_) {}
+
+        document.querySelectorAll('.theme-option-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-theme') === themeKey);
+        });
+
+        const badge = document.getElementById('activeThemeBadge');
+        if (badge) badge.textContent = THEMES[themeKey].label;
+
+        if (state.records.length > 0) {
+          renderAllCharts();
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         UTILITY HELPERS
+         ----------------------------------------------------------------------- */
+      const normKey = (s) => String(s || '')
+        .replace(/[\r\n]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+
+      const cleanText = (s) => String(s || '')
+        .replace(/[\r\n]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const parseNum = (v) => {
+        const n = Number(String(v ?? '').replace(/[₹,\s]/g, ''));
+        return Number.isFinite(n) ? n : 0;
+      };
+
+      const formatINRCompact = (n) => {
+        if (n >= 1e7) return `₹${(n / 1e7).toFixed(2)} Cr`;
+        if (n >= 1e5) return `₹${(n / 1e5).toFixed(2)} L`;
+        return `₹${Math.round(n).toLocaleString('en-IN')}`;
+      };
+
+      const formatINRExact = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+
+      const toTitleCase = (str) => {
+        const cleaned = cleanText(str);
+        if (!cleaned) return '';
+        return cleaned
+          .split(' ')
+          .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+          .join(' ');
+      };
+
+      const normalizeLocationLabel = (val) => {
+        const s = cleanText(val);
+        if (!s) return '';
+        if (s === s.toUpperCase() && /[A-Z]/.test(s)) {
+          return toTitleCase(s);
+        }
+        return s;
+      };
+
+      const escapeHtml = (str) => String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+      /* -----------------------------------------------------------------------
+         EXCEL PARSING VIA SHEETJS
+         ----------------------------------------------------------------------- */
+      function resolveColumns(headers) {
+        const findIdx = (patterns) => {
+          for (const pat of patterns) {
+            const idx = headers.findIndex(h => pat.test(normKey(h)));
+            if (idx !== -1) return idx;
+          }
+          return -1;
+        };
+
+        const sanctionedByIdx = findIdx([/technically\s*sanctioned\s*by/i, /^sanctioned\s*by$/i]);
+        const explicitDivIdx = findIdx([/^name\s*of\s*(the\s*)?div/i, /^division$/i, /^li\s*division$/i]);
+
+        const divisionIdx = explicitDivIdx !== -1 ? explicitDivIdx : sanctionedByIdx;
+        state.divisionAliased = (explicitDivIdx === -1 && sanctionedByIdx !== -1);
+
+        return {
+          slNo: findIdx([/^sl\.?\s*no/i]),
+          sanctionedBy: sanctionedByIdx,
+          division: divisionIdx,
+          district: findIdx([/name\s*of\s*(the\s*)?dist/i, /^district$/i]),
+          block: findIdx([/name\s*of\s*(the\s*)?block/i, /^block$/i]),
+          project: findIdx([/name\s*of\s*l\.?i\.?\s*project/i, /project\s*name/i]),
+          riverLift: findIdx([/^river\s*lift$/i]),
+          tubeWell: findIdx([/^tube\s*well$/i]),
+          totalCost: findIdx([/total\s*project\s*cost/i]),
+          eligibleCost: findIdx([/balance\s*eligible\s*cost/i]),
+          agreementVal: findIdx([/agreement\s*value/i]),
+          normal: findIdx([/^normal$/i]),
+          tsp: findIdx([/^tsp$/i]),
+          kbk: findIdx([/^kbk$/i]),
+          below35: findIdx([/below\s*35\s*%?\s*i\.?\s*p/i]),
+          dpap: findIdx([/^dpap$/i]),
+          virtualId: findIdx([/virtual\s*id/i])
+        };
+      }
+
+      function readSheetMatrix(ws) {
+        if (!ws || !ws['!ref']) return [];
+        const range = XLSX.utils.decode_range(ws['!ref']);
+        const rows = [];
+        for (let R = range.s.r; R <= range.e.r; R++) {
+          const row = [];
+          let hasAnyValue = false;
+          for (let C = range.s.c; C <= range.e.c; C++) {
+            const addr = XLSX.utils.encode_cell({ r: R, c: C });
+            const cell = ws[addr];
+            if (!cell) {
+              row.push('');
+            } else {
+              const val = (cell.w !== undefined && cell.w !== null && String(cell.w).trim() !== '')
+                ? String(cell.w).trim()
+                : (cell.v !== undefined && cell.v !== null ? String(cell.v).trim() : '');
+              if (val !== '') hasAnyValue = true;
+              row.push(val);
+            }
+          }
+          if (hasAnyValue) rows.push(row);
+        }
+        return rows;
+      }
+
+      function loadWorkbookFromArrayBuffer(buffer, fileName) {
+        state.lastSourceBuffer = buffer;
+        state.fileName = fileName;
+        state.workbook = XLSX.read(buffer, { type: 'array' });
+        state.sheetNames = state.workbook.SheetNames || [];
+
+        const sheetSelect = document.getElementById('sheetSelector');
+        sheetSelect.innerHTML = '';
+        state.sheetNames.forEach(name => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          sheetSelect.appendChild(opt);
+        });
+
+        const preferredSheet = state.sheetNames.includes('19.08.2025')
+          ? '19.08.2025'
+          : state.sheetNames[0];
+        sheetSelect.value = preferredSheet;
+
+        parseActiveSheet(preferredSheet);
+      }
+
+      function parseActiveSheet(sheetName) {
+        state.activeSheet = sheetName;
+        const ws = state.workbook.Sheets[sheetName];
+        const matrix = readSheetMatrix(ws);
+        if (!matrix.length) {
+          alert('Selected worksheet is empty.');
+          return;
+        }
+
+        state.headers = matrix[0].map((h, i) => h || `Column_${i + 1}`);
+        state.colMap = resolveColumns(state.headers);
+
+        const records = [];
+        for (let i = 1; i < matrix.length; i++) {
+          const rawRow = matrix[i];
+          if (!rawRow.some(cell => cleanText(cell) !== '')) continue;
+
+          const getVal = (idx) => (idx >= 0 && idx < rawRow.length) ? cleanText(rawRow[idx]) : '';
+
+          const distRaw = getVal(state.colMap.district);
+          const divRaw = getVal(state.colMap.division);
+          const blockRaw = getVal(state.colMap.block);
+          const sancRaw = getVal(state.colMap.sanctionedBy);
+          const rlRaw = getVal(state.colMap.riverLift);
+          const twRaw = getVal(state.colMap.tubeWell);
+          const projRaw = getVal(state.colMap.project);
+
+          const totalCost = parseNum(getVal(state.colMap.totalCost));
+          const eligibleCost = parseNum(getVal(state.colMap.eligibleCost));
+          const agreementVal = parseNum(getVal(state.colMap.agreementVal));
+
+          const isNormal = getVal(state.colMap.normal) !== '';
+          const isTSP = getVal(state.colMap.tsp) !== '';
+          const isKBK = getVal(state.colMap.kbk) !== '';
+          const isBelow35 = getVal(state.colMap.below35) !== '';
+          const isDPAP = getVal(state.colMap.dpap) !== '';
+
+          const schemes = [];
+          if (isNormal) schemes.push('Normal');
+          if (isKBK) schemes.push('KBK');
+          if (isDPAP) schemes.push('DPAP');
+          if (isBelow35) schemes.push('Below 35% I.P');
+          if (isTSP) schemes.push('TSP');
+
+          const distNorm = normalizeLocationLabel(distRaw);
+          const blockCanonKey = blockRaw.toLowerCase();
+
+          records.push({
+            _raw: state.headers.map((_, colIdx) => rawRow[colIdx] ?? ''),
+            _norm: {
+              district: distNorm || '(Blank)',
+              division: divRaw || '(Blank)',
+              block: blockRaw || '(Blank)',
+              blockKey: blockCanonKey || '(blank)',
+              sanctionedBy: sancRaw || '(Blank)',
+              hasSanction: sancRaw !== '',
+              riverLift: rlRaw || 'Blank / None',
+              isRL: rlRaw !== '',
+              tubeWell: twRaw || 'Blank / None',
+              isTW: twRaw !== '',
+              project: projRaw,
+              totalCost,
+              eligibleCost,
+              agreementVal,
+              isNormal,
+              isTSP,
+              isKBK,
+              isBelow35,
+              isDPAP,
+              schemes
+            },
+            _searchText: rawRow.join(' ').toLowerCase()
+          });
+        }
+
+        const blockDisplayByKey = new Map();
+        records.forEach(r => {
+          const k = r._norm.blockKey;
+          const v = r._norm.block;
+          if (!blockDisplayByKey.has(k)) {
+            blockDisplayByKey.set(k, (v === v.toUpperCase() && /[A-Z]/.test(v)) ? toTitleCase(v) : v);
+          } else if (v !== v.toUpperCase() && blockDisplayByKey.get(k) === blockDisplayByKey.get(k).toUpperCase()) {
+            blockDisplayByKey.set(k, v);
+          }
+        });
+        records.forEach(r => {
+          r._norm.block = blockDisplayByKey.get(r._norm.blockKey) || r._norm.block;
+        });
+
+        state.records = records;
+        state.totalsAll = {
+          districts: new Set(records.map(r => r._norm.district).filter(v => v && v !== '(Blank)')).size,
+          divisions: new Set(records.map(r => r._norm.division).filter(v => v && v !== '(Blank)')).size,
+          blocks: new Set(records.map(r => r._norm.blockKey).filter(v => v && v !== '(blank)')).size,
+          totalCost: records.reduce((acc, r) => acc + r._norm.totalCost, 0)
+        };
+
+        updateMetadataUI();
+        resetAllFiltersAndRender();
+      }
+
+      /* -----------------------------------------------------------------------
+         METADATA UI
+         ----------------------------------------------------------------------- */
+      function updateMetadataUI() {
+        const nowStr = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+
+        document.getElementById('lastRefreshLabel').textContent = nowStr;
+        document.getElementById('dataSourceBadge').textContent = `Source: ${state.fileName} (${state.activeSheet})`;
+        document.getElementById('totalRecordsBadge').textContent = `Total Records: ${state.records.length.toLocaleString()}`;
+        document.getElementById('sidebarSource').textContent = state.fileName;
+        document.getElementById('sidebarRows').textContent = `${state.records.length.toLocaleString()} rows • Sheet: ${state.activeSheet}`;
+        document.getElementById('exportExcelBtn').disabled = state.records.length === 0;
+
+        document.getElementById('divisionMappingBadge').style.display = state.divisionAliased ? 'inline-flex' : 'none';
+
+        document.getElementById('loaderStatusText').innerHTML =
+          `Loaded <strong>${escapeHtml(state.fileName)}</strong> (Worksheet: <strong>${escapeHtml(state.activeSheet)}</strong>, <strong>${state.records.length.toLocaleString()}</strong> records, <strong>${state.headers.length}</strong> columns). Drag &amp; drop an updated workbook anytime to refresh.`;
+
+        document.getElementById('sidebarSchemaSummary').innerHTML =
+          `Columns: ${state.headers.length}<br>` +
+          `District col: ${state.colMap.district !== -1 ? 'Detected' : 'Missing'}<br>` +
+          `Division col: ${state.divisionAliased ? 'Mapped from Tech. Sanctioned by' : (state.colMap.division !== -1 ? 'Detected' : 'Missing')}<br>` +
+          `Block col: ${state.colMap.block !== -1 ? 'Detected' : 'Missing'}`;
+      }
+
+      /* -----------------------------------------------------------------------
+         FULLY DEPENDENT CASCADING FILTERS (All 7 Dropdowns Mutually Dynamic)
+         ----------------------------------------------------------------------- */
+      function uniqueSorted(arr) {
+        return Array.from(new Set(arr)).sort((a, b) => a.localeCompare(b));
+      }
+
+      function getCurrentFilterSelection() {
+        return {
+          district: document.getElementById(FILTER_IDS.district).value,
+          division: document.getElementById(FILTER_IDS.division).value,
+          block: document.getElementById(FILTER_IDS.block).value,
+          sanctionedBy: document.getElementById(FILTER_IDS.sanctionedBy).value,
+          scheme: document.getElementById(FILTER_IDS.scheme).value,
+          riverLift: document.getElementById(FILTER_IDS.riverLift).value,
+          tubeWell: document.getElementById(FILTER_IDS.tubeWell).value
+        };
+      }
+
+      function rowMatchesField(r, key, val) {
+        if (val === 'ALL') return true;
+        const n = r._norm;
+        if (key === 'scheme') return n.schemes.includes(val);
+        return n[key] === val;
+      }
+
+      function populateSelectWithCount(fieldKey, values, currentVal, countBadgeId) {
+        const el = document.getElementById(FILTER_IDS[fieldKey]);
+        el.innerHTML = '<option value="ALL">All</option>';
+        values.forEach(v => {
+          const opt = document.createElement('option');
+          opt.value = v;
+          opt.textContent = v;
+          el.appendChild(opt);
+        });
+        el.value = values.includes(currentVal) ? currentVal : 'ALL';
+        const badge = document.getElementById(countBadgeId);
+        if (badge) badge.textContent = values.length;
+        return el.value;
+      }
+
+      function syncDependentFilters(changedField = null) {
+        const sel = getCurrentFilterSelection();
+
+        if (state.divisionAliased) {
+          if (changedField === 'division') sel.sanctionedBy = sel.division;
+          if (changedField === 'sanctionedBy') sel.division = sel.sanctionedBy;
+        }
+
+        const validationPriority = ['district', 'division', 'sanctionedBy', 'scheme', 'block', 'riverLift', 'tubeWell'];
+        if (changedField && sel[changedField] !== 'ALL') {
+          let subset = state.records.filter(r => rowMatchesField(r, changedField, sel[changedField]));
+          for (const key of validationPriority) {
+            if (key === changedField) continue;
+            if (state.divisionAliased && changedField === 'division' && key === 'sanctionedBy') continue;
+            if (state.divisionAliased && changedField === 'sanctionedBy' && key === 'division') continue;
+            if (sel[key] === 'ALL') continue;
+
+            const nextSubset = subset.filter(r => rowMatchesField(r, key, sel[key]));
+            if (nextSubset.length === 0) {
+              sel[key] = 'ALL';
+              if (state.divisionAliased && key === 'division') sel.sanctionedBy = 'ALL';
+              if (state.divisionAliased && key === 'sanctionedBy') sel.division = 'ALL';
+            } else {
+              subset = nextSubset;
+            }
+          }
+        }
+
+        const filterExcept = (excludeKey) => state.records.filter(r => {
+          if (excludeKey !== 'district' && !rowMatchesField(r, 'district', sel.district)) return false;
+          if (excludeKey !== 'division' && !(state.divisionAliased && excludeKey === 'sanctionedBy') && !rowMatchesField(r, 'division', sel.division)) return false;
+          if (excludeKey !== 'block' && !rowMatchesField(r, 'block', sel.block)) return false;
+          if (excludeKey !== 'sanctionedBy' && !(state.divisionAliased && excludeKey === 'division') && !rowMatchesField(r, 'sanctionedBy', sel.sanctionedBy)) return false;
+          if (excludeKey !== 'scheme' && !rowMatchesField(r, 'scheme', sel.scheme)) return false;
+          if (excludeKey !== 'riverLift' && !rowMatchesField(r, 'riverLift', sel.riverLift)) return false;
+          if (excludeKey !== 'tubeWell' && !rowMatchesField(r, 'tubeWell', sel.tubeWell)) return false;
+          return true;
+        });
+
+        sel.district = populateSelectWithCount('district', uniqueSorted(filterExcept('district').map(r => r._norm.district)), sel.district, 'countDistrict');
+        sel.division = populateSelectWithCount('division', uniqueSorted(filterExcept('division').map(r => r._norm.division)), sel.division, 'countDivision');
+        sel.block = populateSelectWithCount('block', uniqueSorted(filterExcept('block').map(r => r._norm.block)), sel.block, 'countBlock');
+        sel.sanctionedBy = populateSelectWithCount('sanctionedBy', uniqueSorted(filterExcept('sanctionedBy').map(r => r._norm.sanctionedBy)), state.divisionAliased ? sel.division : sel.sanctionedBy, 'countSanctionedBy');
+
+        const presentSchemes = new Set();
+        filterExcept('scheme').forEach(r => r._norm.schemes.forEach(s => presentSchemes.add(s)));
+        const availableSchemes = SCHEME_ORDER.filter(s => presentSchemes.has(s));
+        sel.scheme = populateSelectWithCount('scheme', availableSchemes, sel.scheme, 'countScheme');
+
+        sel.riverLift = populateSelectWithCount('riverLift', uniqueSorted(filterExcept('riverLift').map(r => r._norm.riverLift)), sel.riverLift, 'countRiverLift');
+        sel.tubeWell = populateSelectWithCount('tubeWell', uniqueSorted(filterExcept('tubeWell').map(r => r._norm.tubeWell)), sel.tubeWell, 'countTubeWell');
+
+        renderActiveFilterChips(sel);
+      }
+
+      function renderActiveFilterChips(sel) {
+        const container = document.getElementById('activeFilterChips');
+        const items = [
+          { key: 'district', label: 'District', val: sel.district },
+          { key: 'division', label: 'Division', val: sel.division },
+          { key: 'block', label: 'Block', val: sel.block },
+          ...(state.divisionAliased ? [] : [{ key: 'sanctionedBy', label: 'Tech. Sanctioned By', val: sel.sanctionedBy }]),
+          { key: 'scheme', label: 'Category / Scheme', val: sel.scheme },
+          { key: 'riverLift', label: 'River Lift', val: sel.riverLift },
+          { key: 'tubeWell', label: 'Tube Well', val: sel.tubeWell }
+        ].filter(x => x.val !== 'ALL');
+
+        if (!items.length) {
+          container.style.display = 'none';
+          container.innerHTML = '';
+          return;
+        }
+
+        container.style.display = 'flex';
+        container.innerHTML = '<span style="font-size:0.75rem;font-weight:700;color:var(--text-secondary);">Active Filters:</span>' +
+          items.map(item =>
+            `<span class="chip">${escapeHtml(item.label)}: ${escapeHtml(item.val)} ` +
+            `<button type="button" data-clear-key="${item.key}" title="Remove filter">&times;</button></span>`
+          ).join('');
+
+        container.querySelectorAll('button[data-clear-key]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-clear-key');
+            document.getElementById(FILTER_IDS[key]).value = 'ALL';
+            if (state.divisionAliased && key === 'division') {
+              document.getElementById(FILTER_IDS.sanctionedBy).value = 'ALL';
+            }
+            syncDependentFilters(key);
+            applyFiltersAndRender();
+          });
+        });
+      }
+
+      function resetAllFiltersAndRender() {
+        document.getElementById('globalSearchInput').value = '';
+        Object.values(FILTER_IDS).forEach(id => {
+          const el = document.getElementById(id);
+          el.innerHTML = '<option value="ALL">All</option>';
+          el.value = 'ALL';
+        });
+        syncDependentFilters(null);
+        applyFiltersAndRender();
+      }
+
+      function applyFiltersAndRender() {
+        const sel = getCurrentFilterSelection();
+        const globalQ = document.getElementById('globalSearchInput').value.trim().toLowerCase();
+
+        state.filteredRecords = state.records.filter(r => {
+          if (!rowMatchesField(r, 'district', sel.district)) return false;
+          if (!rowMatchesField(r, 'division', sel.division)) return false;
+          if (!rowMatchesField(r, 'block', sel.block)) return false;
+          if (!rowMatchesField(r, 'sanctionedBy', sel.sanctionedBy)) return false;
+          if (!rowMatchesField(r, 'scheme', sel.scheme)) return false;
+          if (!rowMatchesField(r, 'riverLift', sel.riverLift)) return false;
+          if (!rowMatchesField(r, 'tubeWell', sel.tubeWell)) return false;
+          if (globalQ && !r._searchText.includes(globalQ)) return false;
+          return true;
+        });
+
+        document.getElementById('filteredRecordsBadge').textContent =
+          `Matching Filter: ${state.filteredRecords.length.toLocaleString()}`;
+
+        renderKPIs();
+        renderAllCharts();
+        renderProjectTable();
+      }
+
+      /* -----------------------------------------------------------------------
+         13 KPI CARDS WITH CIRCULAR PROGRESS RINGS
+         ----------------------------------------------------------------------- */
+      function setRingProgress(circleId, textId, pctNum) {
+        const clamped = Math.max(0, Math.min(100, pctNum || 0));
+        const circle = document.getElementById(circleId);
+        const txt = document.getElementById(textId);
+        if (circle) {
+          circle.style.strokeDasharray = `${RING_CIRCUMFERENCE.toFixed(2)}`;
+          circle.style.strokeDashoffset = `${(RING_CIRCUMFERENCE * (1 - clamped / 100)).toFixed(2)}`;
+        }
+        if (txt) {
+          txt.textContent = `${Math.round(clamped)}%`;
+        }
+      }
+
+      function renderKPIs() {
+        const rows = state.filteredRecords;
+        const total = rows.length;
+        const allTotal = state.records.length;
+
+        const districts = new Set(rows.map(r => r._norm.district).filter(v => v && v !== '(Blank)')).size;
+        const divisions = new Set(rows.map(r => r._norm.division).filter(v => v && v !== '(Blank)')).size;
+        const blocks = new Set(rows.map(r => r._norm.blockKey).filter(v => v && v !== '(blank)')).size;
+        const sanctioned = rows.filter(r => r._norm.hasSanction).length;
+        const rlCount = rows.filter(r => r._norm.isRL).length;
+        const twCount = rows.filter(r => r._norm.isTW).length;
+
+        let sumTotalCost = 0;
+        let sumEligibleCost = 0;
+        let sumAgreementVal = 0;
+        const tspBlocks = new Set();
+        const kbkBlocks = new Set();
+        const below35Blocks = new Set();
+        let tspProjCount = 0;
+        let kbkProjCount = 0;
+        let below35ProjCount = 0;
+
+        rows.forEach(r => {
+          const n = r._norm;
+          sumTotalCost += n.totalCost;
+          sumEligibleCost += n.eligibleCost;
+          sumAgreementVal += n.agreementVal;
+          const bValid = n.blockKey && n.blockKey !== '(blank)';
+          if (n.isTSP) {
+            tspProjCount++;
+            if (bValid) tspBlocks.add(n.blockKey);
+          }
+          if (n.isKBK) {
+            kbkProjCount++;
+            if (bValid) kbkBlocks.add(n.blockKey);
+          }
+          if (n.isBelow35) {
+            below35ProjCount++;
+            if (bValid) below35Blocks.add(n.blockKey);
+          }
+        });
+
+        const ratioPct = (num, den) => den ? (num / den) * 100 : 0;
+
+        document.getElementById('kpiTotalProjects').textContent = total.toLocaleString();
+        document.getElementById('kpiTotalProjectsSub').textContent =
+          allTotal ? `of ${allTotal.toLocaleString()} total projects` : 'No data';
+        setRingProgress('ringTotalProjects', 'ringTxtTotalProjects', ratioPct(total, allTotal));
+
+        document.getElementById('kpiTotalDistricts').textContent = districts.toLocaleString();
+        document.getElementById('kpiTotalDistrictsSub').textContent =
+          `of ${state.totalsAll.districts.toLocaleString()} total districts`;
+        setRingProgress('ringTotalDistricts', 'ringTxtTotalDistricts', ratioPct(districts, state.totalsAll.districts));
+
+        document.getElementById('kpiTotalDivisions').textContent = divisions.toLocaleString();
+        document.getElementById('kpiTotalDivisionsSub').textContent =
+          `of ${state.totalsAll.divisions.toLocaleString()} total divisions`;
+        setRingProgress('ringTotalDivisions', 'ringTxtTotalDivisions', ratioPct(divisions, state.totalsAll.divisions));
+
+        document.getElementById('kpiTotalBlocks').textContent = blocks.toLocaleString();
+        document.getElementById('kpiTotalBlocksSub').textContent =
+          `of ${state.totalsAll.blocks.toLocaleString()} total blocks`;
+        setRingProgress('ringTotalBlocks', 'ringTxtTotalBlocks', ratioPct(blocks, state.totalsAll.blocks));
+
+        const sancPct = ratioPct(sanctioned, total);
+        document.getElementById('kpiSanctioned').textContent = sanctioned.toLocaleString();
+        document.getElementById('kpiSanctionedSub').textContent = `${sancPct.toFixed(1)}% of filtered projects`;
+        setRingProgress('ringSanctioned', 'ringTxtSanctioned', sancPct);
+
+        const rlPct = ratioPct(rlCount, total);
+        document.getElementById('kpiRiverLift').textContent = rlCount.toLocaleString();
+        document.getElementById('kpiRiverLiftSub').textContent = `${rlPct.toFixed(1)}% of filtered projects`;
+        setRingProgress('ringRiverLift', 'ringTxtRiverLift', rlPct);
+
+        const twPct = ratioPct(twCount, total);
+        document.getElementById('kpiTubeWell').textContent = twCount.toLocaleString();
+        document.getElementById('kpiTubeWellSub').textContent = `${twPct.toFixed(1)}% of filtered projects`;
+        setRingProgress('ringTubeWell', 'ringTxtTubeWell', twPct);
+
+        const costSharePct = ratioPct(sumTotalCost, state.totalsAll.totalCost);
+        document.getElementById('kpiTotalCost').textContent = formatINRCompact(sumTotalCost);
+        document.getElementById('kpiTotalCostSub').textContent = formatINRExact(sumTotalCost);
+        setRingProgress('ringTotalCost', 'ringTxtTotalCost', costSharePct);
+
+        const eligPct = ratioPct(sumEligibleCost, sumTotalCost);
+        document.getElementById('kpiEligibleCost').textContent = formatINRCompact(sumEligibleCost);
+        document.getElementById('kpiEligibleCostSub').textContent = formatINRExact(sumEligibleCost);
+        setRingProgress('ringEligibleCost', 'ringTxtEligibleCost', eligPct);
+
+        const agrPct = ratioPct(sumAgreementVal, sumTotalCost);
+        document.getElementById('kpiAgreementVal').textContent = formatINRCompact(sumAgreementVal);
+        document.getElementById('kpiAgreementValSub').textContent = formatINRExact(sumAgreementVal);
+        setRingProgress('ringAgreementVal', 'ringTxtAgreementVal', agrPct);
+
+        const tspPct = ratioPct(tspBlocks.size, blocks);
+        document.getElementById('kpiTspBlock').textContent = tspBlocks.size.toLocaleString();
+        document.getElementById('kpiTspBlockSub').textContent = `${tspProjCount.toLocaleString()} projects in TSP blocks`;
+        setRingProgress('ringTspBlock', 'ringTxtTspBlock', tspPct);
+
+        const kbkPct = ratioPct(kbkBlocks.size, blocks);
+        document.getElementById('kpiKbkBlock').textContent = kbkBlocks.size.toLocaleString();
+        document.getElementById('kpiKbkBlockSub').textContent = `${kbkProjCount.toLocaleString()} projects in KBK blocks`;
+        setRingProgress('ringKbkBlock', 'ringTxtKbkBlock', kbkPct);
+
+        const b35Pct = ratioPct(below35Blocks.size, blocks);
+        document.getElementById('kpiBelow35Block').textContent = below35Blocks.size.toLocaleString();
+        document.getElementById('kpiBelow35BlockSub').textContent = `${below35ProjCount.toLocaleString()} projects in <35% I.P. blocks`;
+        setRingProgress('ringBelow35Block', 'ringTxtBelow35Block', b35Pct);
+      }
+
+      /* -----------------------------------------------------------------------
+         7 INTERACTIVE CHARTS (Chart.js — Dynamically Theme-Aware)
+         ----------------------------------------------------------------------- */
+      function countBy(rows, keyFn) {
+        const map = new Map();
+        rows.forEach(r => {
+          const k = keyFn(r);
+          map.set(k, (map.get(k) || 0) + 1);
+        });
+        return Array.from(map.entries()).sort((a, b) => b[1] - a[1]);
+      }
+
+      function destroyChart(id) {
+        if (state.charts[id]) {
+          state.charts[id].destroy();
+          delete state.charts[id];
+        }
+      }
+
+      function toggleSelectFilter(fieldKey, value) {
+        const el = document.getElementById(FILTER_IDS[fieldKey]);
+        if (!el) return;
+        const exists = Array.from(el.options).some(o => o.value === value);
+        if (!exists) return;
+        el.value = (el.value === value) ? 'ALL' : value;
+        syncDependentFilters(fieldKey);
+        applyFiltersAndRender();
+      }
+
+      function renderAllCharts() {
+        if (typeof ChartDataLabels !== 'undefined' && !Chart.registry.plugins.get('datalabels')) {
+          Chart.register(ChartDataLabels);
+        }
+
+        const t = THEMES[state.theme] || THEMES.theme1;
+        Chart.defaults.color = t.textColor;
+        Chart.defaults.font.family = '"Plus Jakarta Sans", sans-serif';
+
+        const rows = state.filteredRecords;
+        const total = rows.length;
+
+        // --- CHART 1: District-wise Distribution ---
+        const distEntries = countBy(rows, r => r._norm.district);
+        document.getElementById('chart1Badge').textContent = `${distEntries.length} districts`;
+        destroyChart('chartDistricts');
+        state.charts.chartDistricts = new Chart(document.getElementById('chartDistricts'), {
+          type: 'bar',
+          data: {
+            labels: distEntries.map(e => e[0]),
+            datasets: [{
+              label: 'L.I. Projects',
+              data: distEntries.map(e => e[1]),
+              backgroundColor: t.bar1,
+              borderRadius: 5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (_, elements) => {
+              if (elements.length) toggleSelectFilter('district', distEntries[elements[0].index][0]);
+            },
+            plugins: {
+              legend: { display: false },
+              datalabels: { anchor: 'end', align: 'top', color: t.dataLabelColor, font: { size: 9, weight: 'bold' } }
+            },
+            scales: {
+              x: { grid: { color: t.gridColor }, ticks: { color: t.textColor, maxRotation: 50, minRotation: 35, font: { size: 9 } } },
+              y: { grid: { color: t.gridColor }, ticks: { color: t.textColor }, beginAtZero: true, grace: '14%' }
+            }
+          }
+        });
+
+        // --- CHART 2: Division-wise Project Distribution ---
+        const divEntries = countBy(rows, r => r._norm.division);
+        document.getElementById('chart2Badge').textContent = `${divEntries.length} divisions`;
+        destroyChart('chartDivisions');
+        state.charts.chartDivisions = new Chart(document.getElementById('chartDivisions'), {
+          type: 'bar',
+          data: {
+            labels: divEntries.map(e => e[0]),
+            datasets: [{
+              label: 'Projects',
+              data: divEntries.map(e => e[1]),
+              backgroundColor: t.bar2,
+              borderRadius: 5
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (_, elements) => {
+              if (elements.length) toggleSelectFilter('division', divEntries[elements[0].index][0]);
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.parsed.x} projects (${total ? ((ctx.parsed.x / total) * 100).toFixed(1) : 0}%)`
+                }
+              },
+              datalabels: {
+                anchor: 'end', align: 'right', color: t.dataLabelColor, font: { size: 9, weight: 'bold' },
+                formatter: (v) => `${v} (${total ? ((v / total) * 100).toFixed(1) : 0}%)`
+              }
+            },
+            scales: {
+              x: { grid: { color: t.gridColor }, ticks: { color: t.textColor }, beginAtZero: true, grace: '24%' },
+              y: { grid: { color: t.gridColor }, ticks: { color: t.textColor, font: { size: 9 } } }
+            }
+          }
+        });
+
+        // --- CHART 3: Block-wise Project Distribution ---
+        const allBlockEntries = countBy(rows, r => r._norm.block);
+        const displayBlocks = allBlockEntries.slice(0, 25);
+        document.getElementById('chart3Badge').textContent =
+          allBlockEntries.length > 25 ? `Showing top 25 of ${allBlockEntries.length} blocks` : `${allBlockEntries.length} blocks`;
+        destroyChart('chartBlocks');
+        state.charts.chartBlocks = new Chart(document.getElementById('chartBlocks'), {
+          type: 'bar',
+          data: {
+            labels: displayBlocks.map(e => e[0]),
+            datasets: [{
+              label: 'L.I. Projects',
+              data: displayBlocks.map(e => e[1]),
+              backgroundColor: t.bar3,
+              borderRadius: 5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (_, elements) => {
+              if (elements.length) toggleSelectFilter('block', displayBlocks[elements[0].index][0]);
+            },
+            plugins: {
+              legend: { display: false },
+              datalabels: { anchor: 'end', align: 'top', color: t.dataLabelColor, font: { size: 9, weight: 'bold' } }
+            },
+            scales: {
+              x: { grid: { color: t.gridColor }, ticks: { color: t.textColor, maxRotation: 50, minRotation: 30, font: { size: 9 } } },
+              y: { grid: { color: t.gridColor }, ticks: { color: t.textColor }, beginAtZero: true, grace: '14%' }
+            }
+          }
+        });
+
+        // --- CHART 4: Technical Sanction Analysis (Doughnut) ---
+        const sancEntries = countBy(rows, r => r._norm.sanctionedBy);
+        document.getElementById('chart4Badge').textContent = `${sancEntries.length} authorities`;
+        destroyChart('chartSanction');
+        state.charts.chartSanction = new Chart(document.getElementById('chartSanction'), {
+          type: 'doughnut',
+          data: {
+            labels: sancEntries.map(e => e[0]),
+            datasets: [{
+              data: sancEntries.map(e => e[1]),
+              backgroundColor: sancEntries.map((_, i) => t.palette[i % t.palette.length]),
+              borderWidth: 1.5,
+              borderColor: t.borderColor
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '58%',
+            onClick: (_, elements) => {
+              if (elements.length) toggleSelectFilter('sanctionedBy', sancEntries[elements[0].index][0]);
+            },
+            plugins: {
+              legend: { position: 'right', labels: { color: t.textColor, boxWidth: 10, font: { size: 9 } } },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.label}: ${ctx.parsed} (${total ? ((ctx.parsed / total) * 100).toFixed(1) : 0}%)`
+                }
+              },
+              datalabels: {
+                color: t.sliceLabelColor,
+                font: { size: 9, weight: 'bold' },
+                formatter: (v) => (total && (v / total) >= 0.04) ? `${((v / total) * 100).toFixed(1)}%` : ''
+              }
+            }
+          }
+        });
+
+        // --- CHART 5: River Lift vs Tube Well Analysis ---
+        const rlCount = rows.filter(r => r._norm.isRL).length;
+        const twCount = rows.filter(r => r._norm.isTW).length;
+        const otherInfra = rows.filter(r => !r._norm.isRL && !r._norm.isTW).length;
+        const infraLabels = ['River Lift (RL)', 'Tube Well (TW)'];
+        const infraCounts = [rlCount, twCount];
+        const infraColors = [...t.pieColors.slice(0, 2)];
+        if (otherInfra > 0) {
+          infraLabels.push('Unspecified / Blank');
+          infraCounts.push(otherInfra);
+          infraColors.push(t.pieColors[2]);
+        }
+        destroyChart('chartInfraSplit');
+        state.charts.chartInfraSplit = new Chart(document.getElementById('chartInfraSplit'), {
+          type: 'doughnut',
+          data: {
+            labels: infraLabels,
+            datasets: [{ data: infraCounts, backgroundColor: infraColors, borderColor: t.borderColor, borderWidth: 2 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '54%',
+            onClick: (_, elements) => {
+              if (!elements.length) return;
+              const idx = elements[0].index;
+              if (idx === 0) {
+                const rlVal = state.records.find(r => r._norm.isRL)?._norm.riverLift;
+                if (rlVal) toggleSelectFilter('riverLift', rlVal);
+              } else if (idx === 1) {
+                const twVal = state.records.find(r => r._norm.isTW)?._norm.tubeWell;
+                if (twVal) toggleSelectFilter('tubeWell', twVal);
+              }
+            },
+            plugins: {
+              legend: { position: 'bottom', labels: { color: t.textColor } },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.label}: ${ctx.parsed} (${total ? ((ctx.parsed / total) * 100).toFixed(1) : 0}%)`
+                }
+              },
+              datalabels: {
+                color: t.sliceLabelColor,
+                font: { size: 11, weight: 'bold' },
+                formatter: (v) => v > 0 ? `${v}\n(${total ? ((v / total) * 100).toFixed(1) : 0}%)` : ''
+              }
+            }
+          }
+        });
+
+        // --- CHART 6: District-wise Technical Sanction Status (Stacked Bar) ---
+        const distLabels = distEntries.map(e => e[0]);
+        const sancAuthorities = sancEntries.map(e => e[0]);
+        const matrixMap = new Map();
+        rows.forEach(r => {
+          const key = `${r._norm.district}|||${r._norm.sanctionedBy}`;
+          matrixMap.set(key, (matrixMap.get(key) || 0) + 1);
+        });
+
+        const stackedDatasets = sancAuthorities.map((auth, idx) => ({
+          label: auth,
+          data: distLabels.map(d => matrixMap.get(`${d}|||${auth}`) || 0),
+          backgroundColor: t.palette[idx % t.palette.length]
+        }));
+
+        destroyChart('chartDistrictSanction');
+        state.charts.chartDistrictSanction = new Chart(document.getElementById('chartDistrictSanction'), {
+          type: 'bar',
+          data: { labels: distLabels, datasets: stackedDatasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { color: t.textColor, boxWidth: 9, font: { size: 9 } } },
+              datalabels: { display: false }
+            },
+            scales: {
+              x: { stacked: true, grid: { color: t.gridColor }, ticks: { color: t.textColor, maxRotation: 50, minRotation: 35, font: { size: 9 } } },
+              y: { stacked: true, grid: { color: t.gridColor }, ticks: { color: t.textColor }, beginAtZero: true }
+            }
+          }
+        });
+
+        // --- CHART 7: Top 10 Blocks by Number of L.I. Projects ---
+        const top10 = allBlockEntries.slice(0, 10);
+        destroyChart('chartTopBlocks');
+        state.charts.chartTopBlocks = new Chart(document.getElementById('chartTopBlocks'), {
+          type: 'bar',
+          data: {
+            labels: top10.map((e, i) => `#${i + 1}  ${e[0]}`),
+            datasets: [{
+              label: 'L.I. Projects',
+              data: top10.map(e => e[1]),
+              backgroundColor: top10.map((_, i) => i === 0 ? t.topBar1 : (i < 3 ? t.topBar2 : t.topBar3)),
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (_, elements) => {
+              if (elements.length) toggleSelectFilter('block', top10[elements[0].index][0]);
+            },
+            plugins: {
+              legend: { display: false },
+              datalabels: {
+                anchor: 'end', align: 'right', color: t.dataLabelColor, font: { size: 11, weight: 'bold' },
+                formatter: (v) => `${v} projects`
+              }
+            },
+            scales: {
+              x: { grid: { color: t.gridColor }, ticks: { color: t.textColor }, beginAtZero: true, grace: '14%' },
+              y: { grid: { color: t.gridColor }, ticks: { color: t.dataLabelColor, font: { weight: '600' } } }
+            }
+          }
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         PROJECT REGISTER (DataTables with "All" in Records-Per-Page Dropdown)
+         ----------------------------------------------------------------------- */
+      function renderProjectTable() {
+        const tableEl = $('#projectRegisterTable');
+        if (state.dataTable) {
+          state.dataTable.destroy();
+          state.dataTable = null;
+        }
+        tableEl.find('thead').empty();
+        tableEl.find('tbody').empty();
+
+        if (!state.headers.length) {
+          document.getElementById('tableMatchingBadge').textContent = 'Matching Records: 0';
+          return;
+        }
+
+        const headerRowHtml = '<tr>' + state.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('') + '</tr>';
+        const filterRowHtml = '<tr class="col-filter-row">' +
+          state.headers.map(h => `<th><input type="text" placeholder="Filter ${escapeHtml(cleanText(h))}" /></th>`).join('') +
+          '</tr>';
+
+        tableEl.find('thead').html(headerRowHtml + filterRowHtml);
+
+        const dataRows = state.filteredRecords.map(r => r._raw);
+
+        state.dataTable = tableEl.DataTable({
+          data: dataRows,
+          columns: state.headers.map((_, idx) => ({ data: idx, defaultContent: '' })),
+          orderCellsTop: true,
+          deferRender: true,
+          pageLength: 25,
+          lengthMenu: [
+            [10, 25, 50, 100, 250, 500, 1000, -1],
+            [10, 25, 50, 100, 250, 500, 1000, 'All']
+          ],
+          scrollX: true,
+          order: [],
+          initComplete: function () {
+            const api = this.api();
+            api.columns().every(function (colIdx) {
+              const input = $('thead tr.col-filter-row th').eq(colIdx).find('input');
+              input.on('keyup change clear', function () {
+                if (api.column(colIdx).search() !== this.value) {
+                  api.column(colIdx).search(this.value).draw();
+                }
+              });
+            });
+          },
+          drawCallback: function () {
+            const info = this.api().page.info();
+            document.getElementById('tableMatchingBadge').textContent =
+              `Matching Records: ${info.recordsDisplay.toLocaleString()}`;
+          }
+        });
+
+        document.getElementById('tableMatchingBadge').textContent =
+          `Matching Records: ${dataRows.length.toLocaleString()}`;
+      }
+
+      /* -----------------------------------------------------------------------
+         EXPORT FILTERED RECORDS TO EXCEL
+         ----------------------------------------------------------------------- */
+      function exportFilteredToExcel() {
+        if (!state.headers.length) return;
+        const rowsToExport = state.dataTable
+          ? state.dataTable.rows({ search: 'applied' }).data().toArray()
+          : state.filteredRecords.map(r => r._raw);
+
+        const aoa = [state.headers, ...rowsToExport];
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, state.activeSheet || 'Filtered_Projects');
+        const stamp = new Date().toISOString().slice(0, 10);
+        XLSX.writeFile(wb, `LI_Projects_Filtered_${stamp}.xlsx`);
+      }
+
+      /* -----------------------------------------------------------------------
+         FILE LOADING (GitHub Pages Auto-fetch + Drag/Drop & File Picker)
+         ----------------------------------------------------------------------- */
+      async function tryAutoFetchWorkbook() {
+        for (const path of DEFAULT_XLSX_PATHS) {
+          try {
+            const res = await fetch(path, { cache: 'no-store' });
+            if (res.ok) {
+              const buf = await res.arrayBuffer();
+              loadWorkbookFromArrayBuffer(buf, 'List of 2011 CLIPs.xlsx');
+              return true;
+            }
+          } catch (_) {
+            // Expected on local file:// due to browser CORS restrictions
+          }
+        }
+        return false;
+      }
+
+      function handleFileObject(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => loadWorkbookFromArrayBuffer(e.target.result, file.name);
+        reader.readAsArrayBuffer(file);
+      }
+
+      /* -----------------------------------------------------------------------
+         EVENT WIRING
+         ----------------------------------------------------------------------- */
+      document.getElementById('menuToggleBtn').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('open');
+      });
+
+      // Theme Menu Toggle & Submenu Switching
+      document.getElementById('themeMenuToggle').addEventListener('click', () => {
+        const sub = document.getElementById('themeSubmenu');
+        const chev = document.getElementById('themeMenuChevron');
+        const toggleBtn = document.getElementById('themeMenuToggle');
+        const collapsed = sub.classList.toggle('collapsed');
+        chev.textContent = collapsed ? '▸' : '▾';
+        toggleBtn.setAttribute('aria-expanded', String(!collapsed));
+      });
+
+      document.querySelectorAll('.theme-option-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyTheme(btn.getAttribute('data-theme'));
+          document.getElementById('sidebar').classList.remove('open');
+        });
+      });
+
+      document.getElementById('uploadExcelBtn').addEventListener('click', () => {
+        document.getElementById('excelFileInput').click();
+      });
+
+      document.getElementById('dropZoneBtn').addEventListener('click', () => {
+        document.getElementById('excelFileInput').click();
+      });
+
+      document.getElementById('excelFileInput').addEventListener('change', (e) => {
+        handleFileObject(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      const dropZone = document.getElementById('dropZone');
+      dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        if (e.dataTransfer.files.length) handleFileObject(e.dataTransfer.files[0]);
+      });
+
+      document.getElementById('sheetSelector').addEventListener('change', (e) => {
+        if (state.workbook && e.target.value) parseActiveSheet(e.target.value);
+      });
+
+      Object.entries(FILTER_IDS).forEach(([fieldKey, elId]) => {
+        document.getElementById(elId).addEventListener('change', () => {
+          syncDependentFilters(fieldKey);
+          applyFiltersAndRender();
+        });
+      });
+
+      document.getElementById('globalSearchInput').addEventListener('input', applyFiltersAndRender);
+      document.getElementById('clearFiltersBtn').addEventListener('click', resetAllFiltersAndRender);
+      document.getElementById('resetDashboardBtn').addEventListener('click', resetAllFiltersAndRender);
+
+      document.getElementById('refreshDataBtn').addEventListener('click', async () => {
+        const fetched = await tryAutoFetchWorkbook();
+        if (!fetched && state.lastSourceBuffer) {
+          loadWorkbookFromArrayBuffer(state.lastSourceBuffer, state.fileName);
+        } else if (!fetched) {
+          document.getElementById('excelFileInput').click();
+        }
+      });
+
+      document.getElementById('exportExcelBtn').addEventListener('click', exportFilteredToExcel);
+      document.getElementById('printDashboardBtn').addEventListener('click', () => window.print());
+
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.addEventListener('click', () => {
+          document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+          document.getElementById('sidebar').classList.remove('open');
+        });
+      });
+
+      // Initialize saved theme (defaults to Theme 1) and auto-load Excel if served over HTTP
+      let savedTheme = 'theme1';
+      try {
+        const stored = localStorage.getItem('li_dashboard_theme');
+        if (stored && THEMES[stored]) savedTheme = stored;
+      } catch (_) {}
+      applyTheme(savedTheme);
+
+      tryAutoFetchWorkbook();
+    })();
+  </script>
+</body>
+</html>
